@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const latestPosts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 4);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.intro {
+				margin-bottom: 2.5rem;
+			}
+			.intro h1 {
+				font-size: 2rem;
+				margin: 0 0 0.5rem;
+			}
+			.intro p {
+				margin: 0;
+				color: rgb(var(--gray));
+			}
+			.section-title {
+				font-size: 1.25rem;
+				margin: 0 0 1rem;
+				color: rgb(var(--black));
+			}
+			ul {
+				display: flex;
+				flex-direction: column;
+				list-style-type: none;
+				margin: 0;
+				padding: 0;
+			}
+			ul li {
+				width: 100%;
+				margin-bottom: 1rem;
+			}
+			ul li:last-child {
+				margin-bottom: 0;
+			}
+			ul li * {
+				text-decoration: none;
+				transition: 0.2s ease;
+			}
+			ul li a {
+				display: block;
+				padding: 1.25rem 1.5rem;
+				border: 1px solid rgb(var(--gray-light));
+				border-radius: 8px;
+				transition: border-color 0.2s ease;
+			}
+			ul li a:hover {
+				border-color: var(--link-hover);
+			}
+			.title {
+				margin: 0;
+				color: rgb(var(--black));
+				line-height: 1.2;
+			}
+			.date {
+				margin: 0.25rem 0 0;
+				color: rgb(var(--gray));
+			}
+			ul li a:hover h4,
+			ul li a:hover .date {
+				color: var(--link-hover);
+			}
+			.more-posts {
+				margin-top: 1.5rem;
+			}
+			.more-posts a {
+				display: inline-block;
+				font-weight: 700;
+				color: rgb(var(--black));
+				text-decoration: none;
+				transition: color 0.2s ease;
+			}
+			.more-posts a:hover {
+				color: var(--link-hover);
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="intro">
+				<h1>Halo, selamat datang!</h1>
+				<p>Catatan singkat, tutorial, dan tulisan seputar hal-hal yang aku pelajari dan temukan.</p>
+			</section>
+			<section>
+				<h2 class="section-title">Tulisan Terbaru</h2>
+				<ul>
+					{latestPosts.map((post) => (
+						<li>
+							<a href={`/blog/${post.id}/`}>
+								<h4 class="title">{post.data.title}</h4>
+								<p class="date">
+									<FormattedDate date={post.data.pubDate} />
+								</p>
+							</a>
+						</li>
+					))}
+				</ul>
+				<div class="more-posts">
+					<a href="/blog">Lihat semua tulisan &rarr;</a>
+				</div>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
